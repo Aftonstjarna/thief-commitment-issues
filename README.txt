@@ -85,6 +85,17 @@ Example .cfg snippet:
   ql_block_alert_level 2
   qs_show_alert_level 1
 
+Changelog
+---------
+v1.8
+  - Added independent qs_block_enabled and ql_block_enabled options to enable
+    quicksave blocking, quickload blocking, or both.
+
+v1.7
+  - Initial Commitment Issues release with configurable health percentage and
+    enemy threat thresholds for quicksaving and quickloading, plus optional
+    alert level display in block notices.
+
 AI Notice
 ---------
 This mod and its documentation were created with AI assistance.
