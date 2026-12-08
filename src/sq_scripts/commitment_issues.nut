@@ -326,4 +326,4 @@ Debug.Command("unset", "qs_attempt_quick_save");
 Debug.Command("unset", "qs_attempt_quick_load");
 g_QSRestrictOverlay.ArmHook();
 DarkOverlay.AddHandler(g_QSRestrictOverlay);
-print("[QSRestrict] Commitment Issues v1.8 registered (action hook armed).");
+print("[QSRestrict] Commitment Issues v1.9.0 registered (action hook armed).");

@@ -1,6 +1,6 @@
 {
   "title": "Commitment Issues",
   "author": "Aftonstjarna",
-  "version": "1.8",
+  "version": "1.9.0",
   "description": "Disables quicksave and/or quickload when below a configurable percentage of the difficulty's max health or while an active hostile enemy is searching for or fighting you."
 }

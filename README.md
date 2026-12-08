@@ -42,8 +42,12 @@ soft-locked. Displays `Blocked: ...` when an action is prevented.
 
 ## Configuration (Optional)
 
-Add any of these optional lines to `cam_user.cfg` or `user.cfg` in your Saved
-Games config folder (one per line, space-separated):
+If you have **[Mod Configuration Menu (MCM)](https://github.com/Aftonstjarna/thief-mcm)**
+installed, all keybinds and settings below appear automatically under
+**Extras** → **Mod Config** → **Commitment Issues** (no extra files needed).
+
+You can also configure them manually in `cam_user.cfg` or `user.cfg` inside your
+Saved Games config folder (one per line, space-separated):
 
 | Setting | Default | Description |
 |---|---|---|
@@ -68,6 +72,11 @@ qs_show_alert_level 1
 ```
 
 ## Changelog
+
+### v1.9.0
+- Added built-in [Mod Configuration Menu (MCM)](https://github.com/Aftonstjarna/thief-mcm)
+  integration so all keybinds and settings appear automatically under
+  **Extras** → **Mod Config** → **Commitment Issues** when MCM is installed.
 
 ### v1.8
 - Added independent `qs_block_enabled` and `ql_block_enabled` options to
