@@ -1,4 +1,4 @@
-# Commitment Issues (`commitment_issues.kpf`)
+# Commitment Issues (`ae_ci.kpf`)
 
 **Author:** Aftonstjarna
 
@@ -14,10 +14,10 @@ campaign on death.
 
 ## Included Files
 
-- **Lite (`commitment_issues_lite.kpf` — no `-local` required):**
-  - `mods/commitment_issues_lite.kpf`
-- **Full (`commitment_issues-<version>.zip` — adds `-local` menu overrides):**
-  - `mods/commitment_issues.kpf`
+- **Lite (`ae_ci_lite.kpf` — no `-local` required):**
+  - `mods/ae_ci_lite.kpf`
+- **Full (`ae_ci-<version>.zip` — adds `-local` menu overrides):**
+  - `mods/ae_ci.kpf`
   - `local/menu/tpl_sim.rml`
   - `local/menu/post_debrief.rml`
   - `local/menu/post_stats.rml`
@@ -56,7 +56,7 @@ while playing an Iron Man run so scheduled autosaves do not write saves for you.
 Choose either the **Full** package or the `.kpf`-only **Lite** alternative
 (both share the same mod name, MCM page, and `.cfg`/`user.bnd` settings):
 
-### Option A: Full (`commitment_issues-<version>.zip` — requires `-local`)
+### Option A: Full (`ae_ci-<version>.zip` — requires `-local`)
 
 Includes menu overrides for Pause/Debrief `Save Game` and `Load Game`
 blocking, gamepad pause-menu quicksave blocking, and automatic Campaign Iron
@@ -64,8 +64,8 @@ Man restarts from the first mission on death, mission failure, or restart.
 
 1. Open your *Thief: The Dark Project Remastered* install folder
    (In Steam: right-click the game → **Manage** → **Browse local files**).
-2. Extract `commitment_issues-<version>.zip` directly into your install folder
-   so `mods/commitment_issues.kpf` goes into `mods/` and the menu overrides go
+2. Extract `ae_ci-<version>.zip` directly into your install folder
+   so `mods/ae_ci.kpf` goes into `mods/` and the menu overrides go
    into `local/menu/`.
 3. **Add the `-local` launch option in Steam** (required so the game loads the
    menu overrides in `local/`):
@@ -76,7 +76,7 @@ Man restarts from the first mission on death, mission failure, or restart.
    and click **Apply**.
 5. Complete the **Required keybind setup (`user.bnd`)** below.
 
-### Option B: Lite (`commitment_issues_lite.kpf` only — no `-local` required)
+### Option B: Lite (`ae_ci_lite.kpf` only — no `-local` required)
 
 Provides all standard HP/alert quicksave/quickload restrictions, MCM
 integration, and Iron Man hotkey blocking (`Alt+S` / `Alt+L`) with a single
@@ -86,7 +86,7 @@ the same time.
 
 1. Open your *Thief: The Dark Project Remastered* install folder
    (In Steam: right-click the game → **Manage** → **Browse local files**).
-2. Copy `commitment_issues_lite.kpf` into the `mods/` folder.
+2. Copy `ae_ci_lite.kpf` into the `mods/` folder.
 3. Launch the game, open **Extras** → **Mods**, enable **Commitment Issues
    (Lite)**, and click **Apply**.
 4. Complete the **Required keybind setup (`user.bnd`)** below.
@@ -120,9 +120,9 @@ normal quicksave/quickload on the next launch, and the menu overrides in
 
 ### Example installed folder layout (Full install)
 
-Extracting `commitment_issues-<version>.zip` into the root of your game install
+Extracting `ae_ci-<version>.zip` into the root of your game install
 folder places `local/` alongside the base `menu/` folder (multiple `-local` mods
-share `local/menu/`) and `commitment_issues.kpf` inside `mods/`:
+share `local/menu/`) and `ae_ci.kpf` inside `mods/`:
 
 ```text
 Thief The Dark Project Remastered/
@@ -137,7 +137,7 @@ Thief The Dark Project Remastered/
 │           ├── commitment_issues.lua
 │           └── sim.lua
 └── mods/
-    └── commitment_issues.kpf
+    └── ae_ci.kpf
 ```
 
 ## Configuration (Optional)
@@ -176,9 +176,9 @@ qs_show_alert_level 1
 ## Changelog
 
 ### v2.0.0
-- Added standalone `commitment_issues_lite.kpf` as a `.kpf`-only Lite
+- Added standalone `ae_ci_lite.kpf` as a `.kpf`-only Lite
   alternative (no `-local` required), alongside the Full
-  `commitment_issues-<version>.zip` package.
+  `ae_ci-<version>.zip` package.
 - Added optional **Iron Man Mode** (`ci_ironman_mode`): `1` (Mission) restricts
   saving to mission start and post-mission debrief while blocking quickload and
   mid-mission loading and restarting the current mission on failure; `2`
