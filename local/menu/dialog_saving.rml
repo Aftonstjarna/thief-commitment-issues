@@ -1,0 +1,38 @@
+<rml>
+
+    <head>
+        <link type="text/template" href="tpl_dialog.rml" />
+        <style>
+        /* Lua doesn't have timers, so we implement a timer using an animation.
+           This gives the page enough time to render after being shown. */
+        @keyframes delay {
+            0% {
+                background-color: #ff000000;
+            }
+            100% {
+                background-color: #0000ff00;
+            }
+        }
+
+        body {
+            animation: 0.016s delay;
+        }
+        </style>
+        <script src="lua/commitment_issues.lua"></script>
+        <script>
+            function do_save(doc)
+                if ci_ironman ~= nil and ci_ironman.dialog_saving_run ~= nil then
+                    ci_ironman.dialog_saving_run(doc)
+                else
+                    thief.save_game(thief.get_selected_slot(), "Thief EX Save")
+                    gscript.pop_sim()
+                end
+            end
+        </script>
+    </head>
+    <body template="dialog" data-model="thief_save" class="message orange nobutton" onanimationend="do_save(document)">
+        <dialog_title data-if="slot == 15">$dialogSave:titleQuick</dialog_title>
+        <dialog_title data-if="slot != 15">$dialogSave:title</dialog_title>
+        <dialog_message><span>$dialogSave:saving</span></dialog_message>
+    </body>
+</rml>

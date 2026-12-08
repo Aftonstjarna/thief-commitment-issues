@@ -1,7 +1,11 @@
 // Commitment Issues mod (commitment_issues.kpf)
 // Intercepts quick_save and quick_load actions via qs_hook and blocks them when:
-// 1. Player HP < 50% of the current difficulty's MAX_HP (quick_load remains allowed when HP <= 0 / dead)
-// 2. Any active hostile AI is actively fighting (AIAttack / AITarget on Player, or AI_Mode == Combat)
+// 1. Optional Iron Man mode (ci_ironman_mode):
+//    - 1 (Mission): saving allowed only at mission start (and between missions via debrief);
+//      quickload blocked; death/failure restarts the mission.
+//    - 2 (Campaign): saving and quickload blocked everywhere; death/failure restarts campaign.
+// 2. Player HP < 50% of the current difficulty's MAX_HP (quick_load remains allowed when HP <= 0 / dead unless Iron Man)
+// 3. Any active hostile AI is actively fighting (AIAttack / AITarget on Player, or AI_Mode == Combat)
 //    or actively searching with weapon raised (AIInvest link with AI.GetAlertLevel >= 2).
 
 if ("g_QSRestrictOverlay" in getroottable() && g_QSRestrictOverlay != null) {
@@ -11,6 +15,18 @@ if ("g_QSRestrictOverlay" in getroottable() && g_QSRestrictOverlay != null) {
 	}
 	g_QSRestrictOverlay = null;
 }
+
+g_QSRestrictState <- {
+	initialized = false,
+	lastPlayer = 0,
+	lastSimTime = -1,
+	missionStartCanSave = false,
+	loggedWindowClosed = false,
+	pubModActive = -1,
+	pubCanSave = -1,
+	pubDiff = -1,
+	pubStartMiss = -1
+};
 
 class QSRestrictOverlay extends IDarkOverlayHandler {
 	function ArmHook() {
@@ -24,6 +40,83 @@ class QSRestrictOverlay extends IDarkOverlayHandler {
 			return v.tointeger();
 		}
 		return defaultVal;
+	}
+
+	function GetIronManMode() {
+		local mode = GetConfigInt("ci_ironman_mode", 0);
+		if (mode < 0) {
+			return 0;
+		}
+		if (mode > 2) {
+			return 2;
+		}
+		return mode;
+	}
+
+	function PublishIntFlag(stateKey, cfgName, value) {
+		if (g_QSRestrictState[stateKey] != value) {
+			g_QSRestrictState[stateKey] = value;
+			Debug.Command("set", cfgName + " " + value);
+		}
+	}
+
+	function IsBaseCampaign() {
+		try {
+			local fm = string();
+			Version.GetCurrentFM(fm);
+			return fm.tostring() == "";
+		} catch (e) {
+			return false;
+		}
+	}
+
+	function ResolveCampaignStartMission() {
+		if (IsBaseCampaign()) {
+			if (Quest.Exists("CIIronManStartMiss")) {
+				local saved = Quest.Get("CIIronManStartMiss");
+				if (saved > 0) {
+					return saved;
+				}
+			}
+			local cur = DarkGame.GetCurrentMission();
+			local startMiss = (cur == 1) ? 1 : 2;
+			Quest.Set("CIIronManStartMiss", startMiss, eQuestDataType.kQuestDataCampaign);
+			return startMiss;
+		}
+
+		local visited = {};
+		local m = 1;
+		for (local step = 0; step < 64; step++) {
+			if (m <= 0 || (m in visited)) {
+				break;
+			}
+			visited[m] <- true;
+
+			local flags = Data.GetString("missflag", "miss_" + m, "", "strings").tolower();
+			local isSkip = (flags.find("skip") != null);
+			if (!isSkip) {
+				local titleStr = Data.GetString("titles", "title_" + m, "", "strings");
+				local shortStr = Data.GetString("titles", "short_" + m, "", "strings");
+				if (titleStr.len() > 0 || shortStr.len() > 0) {
+					return m;
+				}
+				break;
+			}
+
+			local nextStr = Data.GetString("missflag", "miss_" + m + "_next", "", "strings");
+			local nextM = m + 1;
+			if (nextStr.len() > 0) {
+				try {
+					local nxt = nextStr.tointeger();
+					if (nxt > 0) {
+						nextM = nxt;
+					}
+				} catch (e) {
+				}
+			}
+			m = nextM;
+		}
+		return 1;
 	}
 
 	function ShowAlertLevel() {
@@ -280,8 +373,77 @@ class QSRestrictOverlay extends IDarkOverlayHandler {
 		return msg;
 	}
 
+	function UpdateIronManState() {
+		PublishIntFlag("pubModActive", "ci_mod_active", 1);
+
+		local player = Object.Named("Player");
+		if (!player || !Object.Exists(player)) {
+			return;
+		}
+
+		local st = g_QSRestrictState;
+		local simTime = Engine.SimTime();
+		local hp = Property.Possessed(player, "HitPoints") ? Property.Get(player, "HitPoints") : 0;
+		local diff = Quest.Exists("difficulty") ? Quest.Get("difficulty") : 2;
+
+		local reloaded = (
+			!st.initialized ||
+			player != st.lastPlayer ||
+			simTime < st.lastSimTime ||
+			(st.lastSimTime >= 0 && simTime - st.lastSimTime > 5000)
+		);
+		st.lastPlayer = player;
+		st.lastSimTime = simTime;
+
+		if (reloaded) {
+			st.initialized = true;
+			st.loggedWindowClosed = false;
+			PublishIntFlag("pubStartMiss", "ci_im_start_miss", ResolveCampaignStartMission());
+		}
+
+		local inStartWindow = (hp > 0 && simTime < 15000);
+		if (st.missionStartCanSave && !inStartWindow && !st.loggedWindowClosed && GetIronManMode() == 1) {
+			st.loggedWindowClosed = true;
+			print("[QSRestrict] Iron Man (Mission): mission-start save window closed (simTime=" + simTime + "ms).");
+		}
+		st.missionStartCanSave = inStartWindow;
+
+		local mode = GetIronManMode();
+		local canSave = 1;
+		if (mode == 2) {
+			canSave = 0;
+		} else if (mode == 1) {
+			canSave = inStartWindow ? 1 : 0;
+		}
+		PublishIntFlag("pubCanSave", "ci_im_can_save", canSave);
+		PublishIntFlag("pubDiff", "ci_im_diff", diff);
+	}
+
 	function HandleActionAttempt(flagName, cmdName, actionLabel, isQuickLoad) {
 		Debug.Command("unset", flagName);
+		local ironMan = GetIronManMode();
+		if (ironMan == 2) {
+			DarkUI.TextMessage("Blocked: Iron Man (Campaign)", 3000);
+			print("[QSRestrict] Blocked " + cmdName + ": Iron Man (Campaign)");
+			return;
+		}
+		if (ironMan == 1) {
+			if (isQuickLoad) {
+				DarkUI.TextMessage("Blocked: Iron Man (Mission)", 3000);
+				print("[QSRestrict] Blocked " + cmdName + ": Iron Man (Mission)");
+				return;
+			}
+			UpdateIronManState();
+			if (!g_QSRestrictState.missionStartCanSave) {
+				DarkUI.TextMessage("Blocked: Iron Man (Mission)", 3000);
+				print("[QSRestrict] Blocked " + cmdName + ": Iron Man (Mission - past mission start)");
+				return;
+			}
+			print("[QSRestrict] Iron Man (Mission): allowed mission-start " + cmdName);
+			Debug.Command(cmdName);
+			return;
+		}
+
 		local enabled = GetConfigInt(isQuickLoad ? "ql_block_enabled" : "qs_block_enabled", 1) != 0;
 		if (!enabled) {
 			print("[QSRestrict] " + actionLabel + " blocking disabled -> executing " + cmdName);
@@ -306,6 +468,7 @@ class QSRestrictOverlay extends IDarkOverlayHandler {
 
 	function DrawHUD() {
 		try {
+			UpdateIronManState();
 			if (!Engine.ConfigIsDefined("qs_hook")) {
 				ArmHook();
 			}
@@ -324,6 +487,8 @@ class QSRestrictOverlay extends IDarkOverlayHandler {
 g_QSRestrictOverlay <- QSRestrictOverlay();
 Debug.Command("unset", "qs_attempt_quick_save");
 Debug.Command("unset", "qs_attempt_quick_load");
+Debug.Command("set", "ci_mod_active 1");
+g_QSRestrictState.pubModActive = 1;
 g_QSRestrictOverlay.ArmHook();
 DarkOverlay.AddHandler(g_QSRestrictOverlay);
-print("[QSRestrict] Commitment Issues v1.9.0 registered (action hook armed).");
+print("[QSRestrict] Commitment Issues v2.0.0 registered (action hook armed).");

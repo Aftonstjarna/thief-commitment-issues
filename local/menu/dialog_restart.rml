@@ -1,0 +1,15 @@
+<rml>
+
+    <head>
+        <link type="text/template" href="tpl_dialog.rml" />
+        <script src="lua/commitment_issues.lua"></script>
+    </head>
+    <body template="dialog" data-model="thief_save" class="message orange" onshow="ci_ironman.apply_dialog_restart(document)">
+        <dialog_title id="ci_restart_title">$dialogRestart:title</dialog_title>
+        <dialog_message><span id="ci_restart_msg">$dialogRestart:message</span></dialog_message>
+        <dialog_links>
+            <dialog_link id="ci_restart_confirm" onclick="ci_ironman.dialog_restart_confirm(document)" autofocus>$dialogRestart:restart</dialog_link>
+            <dialog_link onclick="kex.close_dialog()">$back</dialog_link>
+        </dialog_links>
+    </body>
+</rml>

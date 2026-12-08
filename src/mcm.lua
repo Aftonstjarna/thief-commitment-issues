@@ -2,7 +2,7 @@ if mcm_registry and mcm_registry.register then
     mcm_registry.register({
         id = "commitment_issues",
         title = "Commitment Issues",
-        subtitle = "Quicksave & quickload restrictions based on HP and enemy alert state",
+        subtitle = "Quicksave/quickload restrictions and optional Iron Man modes",
         items = {
             { type = "header", label = "Keybinds (user.bnd)" },
             {
@@ -93,6 +93,20 @@ if mcm_registry and mcm_registry.register then
                     { 3, "Combat Only" }
                 },
                 desc = "Minimum enemy threat level that blocks quickloading while alive."
+            },
+
+            { type = "header", label = "Iron Man (cam_user.cfg)" },
+            {
+                type = "enum",
+                var = "ci_ironman_mode",
+                label = "Iron Man Mode",
+                default = 0,
+                options = {
+                    { 0, "Off" },
+                    { 1, "Mission" },
+                    { 2, "Campaign" }
+                },
+                desc = "Mission: save only at mission start or between missions; death/failure restarts mission. Campaign: no saving; death/failure restarts campaign."
             }
         }
     })

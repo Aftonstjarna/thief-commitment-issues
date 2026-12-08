@@ -1,0 +1,91 @@
+<template name='sim' content='SIM'>
+
+    <head>
+        <link type="text/template" href="tpl_menu.rml" />
+        <link type="text/rcss" href="rcss/sim.rcss" />
+        <style>
+            @media not (theme: "using-gamepad") {
+                menu_action.only_gamepad {
+                    display: none;
+                }
+            }
+
+            @media not (theme: "using-gamepad-not-oumm") {
+                menu_action.only_gamepad_not_oumm {
+                    display: none;
+                }
+            }
+
+            sim_button[disabled] {
+                color: var(--disabled-color);
+                pointer-events: none;
+                tab-index: none;
+                nav: none;
+            }
+
+            menu_action.ci_hidden {
+                display: none;
+            }
+        </style>
+        <script src="lua/commitment_issues.lua"></script>
+        <script src="lua/sim.lua"></script>
+    </head>
+    <body template="menu" shock2-ambient="default" onshow="sim.on_show(document)">
+        <kex_movie src="/menu/movies/menu_bg_4A.webm" looping="1" />
+        <sim_image />
+        <sim_container onkeydown="sim.on_keydown(event)">
+            <sim_mission data-model="thief_goals"><span>{{ title }}</span></sim_mission>
+            <sim_left>
+                <sim_button class="nav_auto" kex-goback onclick="gscript.pop_or_continue()" autofocus><span>$main:continue</span></sim_button>
+                <sim_button id="ci_btn_save" class="nav_auto" onclick="ci_ironman.open_save_menu(document)"><span>$main:saveGame</span></sim_button>
+                <sim_button id="ci_btn_load" class="nav_auto" onclick="ci_ironman.open_load_menu(document)"><span>$main:loadGame</span></sim_button>
+                <sim_button class="nav_auto" onclick="gscript.push_options_menu()"><span>$main:options</span></sim_button>
+                <sim_button class="nav_auto" onclick="kex.open_dialog('dialog_restart.rml')"><span>$main:restart</span></sim_button>
+                <sim_button class="nav_auto" onclick="kex.open_dialog('dialog_end.rml')"><span>$endGame</span></sim_button>
+            </sim_left>
+            <kex_cicon class="left" oumm="hide" value="ijsb_bumper_left"/>
+            <sim_tbutton class="goals" onclick="sim.swap_menu('sim_goals.rml')">
+                <span>$sim:objectives</span>
+            </sim_tbutton>
+            <sim_tbutton class="map" onclick="sim.swap_menu('sim_map.rml')">
+                <span>$sim:map</span>
+            </sim_tbutton>
+            <kex_cicon class="right" oumm="hide" value="ijsb_bumper_right"/>
+            <sim_content id="SIM" />
+        </sim_container>
+        <menu_actions>
+            <menu_action class="remains_right">
+                <kex_cicon value="kscan_escape"/>
+                <kex_cicon value="ijsb_cancel"/>
+                $back
+            </menu_action>
+            <menu_action class="only_gamepad not_map">
+                <kex_cicon value="ijsb_rstick_vert"/>
+                $scroll
+            </menu_action>
+            <menu_action class="not_goals only_gamepad_not_oumm">
+                <kex_cicon value="ijsb_rstick"/>
+                $map:mapCursor
+            </menu_action>
+            <menu_action class="not_goals">
+                <kex_cicon oumm="hide" value="ijsb_face_left"/>
+                <kex_cicon value="imsb_left"/>
+                $map:addNote
+            </menu_action>
+            <menu_action class="not_goals">
+                <kex_cicon oumm="hide" value="ijsb_face_up"/>
+                <kex_cicon value="imsb_right"/>
+                $map:clearNote
+            </menu_action>
+            <menu_action id="ci_act_quicksave" class="not_map only_gamepad">
+                <kex_cicon value="ijsb_face_up"/>
+                $saveload:quicksave
+            </menu_action>
+            <menu_action>
+                <kex_cicon value="kscan_return"/>
+                <kex_cicon value="ijsb_confirm"/>
+                $select
+            </menu_action>
+        </menu_actions>
+    </body>
+</template>
