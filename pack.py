@@ -63,7 +63,7 @@ def build_release_zip(repo_root: Path, kpf_path: Path, output_dir: Path) -> Path
     return zip_path
 
 
-def install_to_game(repo_root: Path, kpf_path: Path, game_dir: Path) -> None:
+def install_to_game(repo_root: Path, kpf_path: Path, game_dir: Path, lite: bool = False) -> None:
     mods_dir = game_dir / "mods"
     mods_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy2(kpf_path, mods_dir / f"{MOD_NAME}.kpf")
@@ -72,12 +72,13 @@ def install_to_game(repo_root: Path, kpf_path: Path, game_dir: Path) -> None:
     if readme_path.is_file():
         shutil.copy2(readme_path, mods_dir / README_NAME)
 
-    for ext_dir in find_external_dirs(repo_root):
-        for src_file in sorted(p for p in ext_dir.rglob("*") if p.is_file()):
-            rel = src_file.relative_to(ext_dir)
-            dest = game_dir / ext_dir.name / rel
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(src_file, dest)
+    if not lite:
+        for ext_dir in find_external_dirs(repo_root):
+            for src_file in sorted(p for p in ext_dir.rglob("*") if p.is_file()):
+                rel = src_file.relative_to(ext_dir)
+                dest = game_dir / ext_dir.name / rel
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(src_file, dest)
 
 
 def main() -> None:
@@ -95,6 +96,11 @@ def main() -> None:
         default=None,
         help="Optional Thief game directory to copy built files into",
     )
+    parser.add_argument(
+        "--lite",
+        action="store_true",
+        help="With --install, copy only mods/<mod>.kpf and README without local/ menu overrides",
+    )
     args = parser.parse_args()
 
     out = build_kpf(repo_root, args.output.resolve())
@@ -105,8 +111,9 @@ def main() -> None:
         print(f"Built {release_zip}")
 
     if args.install is not None:
-        install_to_game(repo_root, out, args.install.resolve())
-        print(f"Installed {MOD_NAME} into {args.install.resolve()}")
+        install_to_game(repo_root, out, args.install.resolve(), lite=args.lite)
+        mode_tag = " (Lite .kpf only)" if args.lite else ""
+        print(f"Installed {MOD_NAME}{mode_tag} into {args.install.resolve()}")
 
 
 if __name__ == "__main__":

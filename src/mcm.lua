@@ -106,7 +106,7 @@ if mcm_registry and mcm_registry.register then
                     { 1, "Mission" },
                     { 2, "Campaign" }
                 },
-                desc = "Mission: save only at mission start or between missions; death/failure restarts mission. Campaign: no saving; death/failure restarts campaign.",
+                desc = "Mission: save only at mission start or debrief; failure restarts mission. Campaign: no saving; failure restarts campaign. Menu blocking and campaign restart require the -local files.",
                 confirm = {
                     title = "Are You Sure?",
                     message = "Iron Man restricts saving and loading and restarts on death. Back up your current saves before enabling it.",

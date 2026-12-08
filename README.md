@@ -14,14 +14,17 @@ campaign on death.
 
 ## Included Files
 
-- `mods/commitment_issues.kpf`
-- `local/menu/tpl_sim.rml`
-- `local/menu/post_debrief.rml`
-- `local/menu/post_stats.rml`
-- `local/menu/dialog_restart.rml`
-- `local/menu/dialog_saving.rml`
-- `local/menu/lua/sim.lua`
-- `local/menu/lua/commitment_issues.lua`
+- **Lite (`.kpf` only — no `-local` required):**
+  - `mods/commitment_issues.kpf`
+- **Full (`commitment_issues-<version>.zip` — adds `-local` menu overrides):**
+  - `mods/commitment_issues.kpf`
+  - `local/menu/tpl_sim.rml`
+  - `local/menu/post_debrief.rml`
+  - `local/menu/post_stats.rml`
+  - `local/menu/dialog_restart.rml`
+  - `local/menu/dialog_saving.rml`
+  - `local/menu/lua/sim.lua`
+  - `local/menu/lua/commitment_issues.lua`
 
 ## Iron Man Mode
 
@@ -50,46 +53,71 @@ while playing an Iron Man run so scheduled autosaves do not write saves for you.
 
 ## Installation
 
+Choose either the **Full** package or the `.kpf`-only **Lite** alternative
+(both share the same mod name, MCM page, and `.cfg`/`user.bnd` settings):
+
+### Option A: Full (`commitment_issues-<version>.zip` — requires `-local`)
+
+Includes menu overrides for Pause/Debrief `Save Game` and `Load Game`
+blocking, gamepad pause-menu quicksave blocking, and automatic Campaign Iron
+Man restarts from the first mission on death, mission failure, or restart.
+
 1. Open your *Thief: The Dark Project Remastered* install folder
    (In Steam: right-click the game → **Manage** → **Browse local files**).
 2. Extract `commitment_issues-<version>.zip` directly into your install folder
    so `mods/commitment_issues.kpf` goes into `mods/` and the menu overrides go
    into `local/menu/`.
 3. **Add the `-local` launch option in Steam** (required so the game loads the
-   menu overrides in `local/` for Pause/Debrief save/load blocking and Campaign
-   Iron Man restarts):
+   menu overrides in `local/`):
    - In Steam, right-click **Thief: The Dark Project Remastered** → **Properties**
      → **General** → **Launch Options** and add `-local`.
    - *(If launching outside Steam, pass `-local` to `Thief1Remastered.exe`.)*
 4. Launch the game, open **Extras** → **Mods**, enable **Commitment Issues**,
    and click **Apply**.
-5. **Required keybind setup (`user.bnd`):**
-   Open `user.bnd` in your Saved Games config folder:
+5. Complete the **Required keybind setup (`user.bnd`)** below.
 
-   - **Windows:**
-     ```text
-     %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\user.bnd
-     ```
-   - **Linux / SteamOS (Proton):**
-     ```text
-     ~/.local/share/Steam/steamapps/compatdata/4200960/pfx/drive_c/users/steamuser/Saved Games/Nightdive Studios/Thief Remastered/user.bnd
-     ```
+### Option B: Lite (`commitment_issues.kpf` only — no `-local` required)
 
-   Replace your quicksave and quickload bindings with:
+Provides all standard HP/alert quicksave/quickload restrictions, MCM
+integration, and Iron Man hotkey blocking (`Alt+S` / `Alt+L`) with a single
+`.kpf` file. Pause/Debrief menu buttons stay vanilla and automatic Campaign Iron
+Man restarts require Option A (`-local`).
 
-   ```text
-   bind s+alt "eval qs_hook %squick_save"
-   bind l+alt "eval qs_hook %squick_load"
-   ```
+1. Open your *Thief: The Dark Project Remastered* install folder
+   (In Steam: right-click the game → **Manage** → **Browse local files**).
+2. Copy `commitment_issues.kpf` into the `mods/` folder.
+3. Launch the game, open **Extras** → **Mods**, enable **Commitment Issues**,
+   and click **Apply**.
+4. Complete the **Required keybind setup (`user.bnd`)** below.
 
-   To restrict only one action in standard mode, replace just that binding, or
-   replace both and toggle `qs_block_enabled` / `ql_block_enabled` in your
-   `.cfg` file. Substitute your preferred keys if you do not use `Alt+S` /
-   `Alt+L`. If you later disable Commitment Issues in the Mods menu, these
-   bindings fall back to normal quicksave/quickload on the next launch, and the
-   menu overrides in `local/menu/` stay inactive while the mod is disabled.
+### Required keybind setup (`user.bnd`)
 
-### Example installed folder layout
+Open `user.bnd` in your Saved Games config folder:
+
+- **Windows:**
+  ```text
+  %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\user.bnd
+  ```
+- **Linux / SteamOS (Proton):**
+  ```text
+  ~/.local/share/Steam/steamapps/compatdata/4200960/pfx/drive_c/users/steamuser/Saved Games/Nightdive Studios/Thief Remastered/user.bnd
+  ```
+
+Replace your quicksave and quickload bindings with:
+
+```text
+bind s+alt "eval qs_hook %squick_save"
+bind l+alt "eval qs_hook %squick_load"
+```
+
+To restrict only one action in standard mode, replace just that binding, or
+replace both and toggle `qs_block_enabled` / `ql_block_enabled` in your `.cfg`
+file. Substitute your preferred keys if you do not use `Alt+S` / `Alt+L`. If you
+later disable Commitment Issues in the Mods menu, these bindings fall back to
+normal quicksave/quickload on the next launch, and the menu overrides in
+`local/menu/` stay inactive while the mod is disabled.
+
+### Example installed folder layout (Full install)
 
 Extracting `commitment_issues-<version>.zip` into the root of your game install
 folder places `local/` alongside the base `menu/` folder (multiple `-local` mods
@@ -147,6 +175,9 @@ qs_show_alert_level 1
 ## Changelog
 
 ### v2.0.0
+- Kept `commitment_issues.kpf` usable standalone as a `.kpf`-only Lite
+  alternative (no `-local` required), alongside the Full
+  `commitment_issues-<version>.zip` package.
 - Added optional **Iron Man Mode** (`ci_ironman_mode`): `1` (Mission) restricts
   saving to mission start and post-mission debrief while blocking quickload and
   mid-mission loading and restarting the current mission on failure; `2`
