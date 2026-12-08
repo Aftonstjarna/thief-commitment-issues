@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pack src/ into a .kpf archive, build the combined release zip, and optionally install."""
+"""Pack src/ into .kpf archives (Full and Lite), build the combined release zip, and optionally install."""
 
 import argparse
 import json
@@ -9,6 +9,8 @@ from pathlib import Path
 
 MOD_NAME = 'commitment_issues'
 README_NAME = 'commitment_issues-README.md'
+LITE_MOD_NAME = 'commitment_issues_lite'
+LITE_README_NAME = 'commitment_issues_lite-README.md'
 NON_EXTERNAL_DIRS = {"src", "dist", "build", "scripts", "tests", "docs", "__pycache__"}
 
 
@@ -38,6 +40,35 @@ def build_kpf(repo_root: Path, output_path: Path) -> Path:
     return output_path
 
 
+def build_lite_kpf(repo_root: Path, output_path: Path) -> Path:
+    src_dir = repo_root / "src"
+    if not src_dir.is_dir():
+        raise FileNotFoundError(f"Missing src/ directory at {src_dir}")
+
+    modinfo_path = src_dir / "modinfo.json"
+    modinfo = json.loads(modinfo_path.read_text(encoding="utf-8"))
+    lite_modinfo = {
+        "title": f"{modinfo['title']} (Lite)",
+        "author": modinfo["author"],
+        "version": modinfo["version"],
+        "description": (
+            "Standalone .kpf-only Lite edition (no -local required): restricts quicksaving "
+            "and quickloading by HP, enemy alert state, or hotkey-enforced Iron Man mode."
+        ),
+    }
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    files = sorted(p for p in src_dir.rglob("*") if p.is_file())
+    with zipfile.ZipFile(output_path, "w", compression=zipfile.ZIP_STORED) as zf:
+        for file_path in files:
+            arcname = file_path.relative_to(src_dir).as_posix()
+            if arcname == "modinfo.json":
+                zf.writestr(arcname, json.dumps(lite_modinfo, indent=2) + "\n")
+            else:
+                zf.write(file_path, arcname)
+    return output_path
+
+
 def read_mod_version(repo_root: Path) -> str:
     modinfo_path = repo_root / "src" / "modinfo.json"
     data = json.loads(modinfo_path.read_text(encoding="utf-8"))
@@ -63,22 +94,34 @@ def build_release_zip(repo_root: Path, kpf_path: Path, output_dir: Path) -> Path
     return zip_path
 
 
-def install_to_game(repo_root: Path, kpf_path: Path, game_dir: Path, lite: bool = False) -> None:
+def install_to_game(
+    repo_root: Path,
+    kpf_path: Path,
+    game_dir: Path,
+    lite: bool = False,
+    lite_kpf_path: Path | None = None,
+) -> None:
     mods_dir = game_dir / "mods"
     mods_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(kpf_path, mods_dir / f"{MOD_NAME}.kpf")
-
     readme_path = repo_root / "README.md"
+
+    if lite:
+        src_kpf = lite_kpf_path if lite_kpf_path is not None else kpf_path
+        shutil.copy2(src_kpf, mods_dir / f"{LITE_MOD_NAME}.kpf")
+        if readme_path.is_file():
+            shutil.copy2(readme_path, mods_dir / LITE_README_NAME)
+        return
+
+    shutil.copy2(kpf_path, mods_dir / f"{MOD_NAME}.kpf")
     if readme_path.is_file():
         shutil.copy2(readme_path, mods_dir / README_NAME)
 
-    if not lite:
-        for ext_dir in find_external_dirs(repo_root):
-            for src_file in sorted(p for p in ext_dir.rglob("*") if p.is_file()):
-                rel = src_file.relative_to(ext_dir)
-                dest = game_dir / ext_dir.name / rel
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(src_file, dest)
+    for ext_dir in find_external_dirs(repo_root):
+        for src_file in sorted(p for p in ext_dir.rglob("*") if p.is_file()):
+            rel = src_file.relative_to(ext_dir)
+            dest = game_dir / ext_dir.name / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src_file, dest)
 
 
 def main() -> None:
@@ -99,20 +142,29 @@ def main() -> None:
     parser.add_argument(
         "--lite",
         action="store_true",
-        help="With --install, copy only mods/<mod>.kpf and README without local/ menu overrides",
+        help=f"With --install, copy only mods/{LITE_MOD_NAME}.kpf and README without local/ menu overrides",
     )
     args = parser.parse_args()
 
     out = build_kpf(repo_root, args.output.resolve())
     print(f"Built {out}")
 
+    lite_out = build_lite_kpf(repo_root, out.parent / f"{LITE_MOD_NAME}.kpf")
+    print(f"Built {lite_out}")
+
     release_zip = build_release_zip(repo_root, out, out.parent)
     if release_zip is not None:
         print(f"Built {release_zip}")
 
     if args.install is not None:
-        install_to_game(repo_root, out, args.install.resolve(), lite=args.lite)
-        mode_tag = " (Lite .kpf only)" if args.lite else ""
+        install_to_game(
+            repo_root,
+            out,
+            args.install.resolve(),
+            lite=args.lite,
+            lite_kpf_path=lite_out,
+        )
+        mode_tag = f" ({LITE_MOD_NAME}.kpf only)" if args.lite else ""
         print(f"Installed {MOD_NAME}{mode_tag} into {args.install.resolve()}")
 
 

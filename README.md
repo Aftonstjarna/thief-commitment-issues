@@ -14,8 +14,8 @@ campaign on death.
 
 ## Included Files
 
-- **Lite (`.kpf` only — no `-local` required):**
-  - `mods/commitment_issues.kpf`
+- **Lite (`commitment_issues_lite.kpf` — no `-local` required):**
+  - `mods/commitment_issues_lite.kpf`
 - **Full (`commitment_issues-<version>.zip` — adds `-local` menu overrides):**
   - `mods/commitment_issues.kpf`
   - `local/menu/tpl_sim.rml`
@@ -76,18 +76,19 @@ Man restarts from the first mission on death, mission failure, or restart.
    and click **Apply**.
 5. Complete the **Required keybind setup (`user.bnd`)** below.
 
-### Option B: Lite (`commitment_issues.kpf` only — no `-local` required)
+### Option B: Lite (`commitment_issues_lite.kpf` only — no `-local` required)
 
 Provides all standard HP/alert quicksave/quickload restrictions, MCM
 integration, and Iron Man hotkey blocking (`Alt+S` / `Alt+L`) with a single
 `.kpf` file. Pause/Debrief menu buttons stay vanilla and automatic Campaign Iron
-Man restarts require Option A (`-local`).
+Man restarts require Option A (`-local`). Do not enable both Full and Lite at
+the same time.
 
 1. Open your *Thief: The Dark Project Remastered* install folder
    (In Steam: right-click the game → **Manage** → **Browse local files**).
-2. Copy `commitment_issues.kpf` into the `mods/` folder.
-3. Launch the game, open **Extras** → **Mods**, enable **Commitment Issues**,
-   and click **Apply**.
+2. Copy `commitment_issues_lite.kpf` into the `mods/` folder.
+3. Launch the game, open **Extras** → **Mods**, enable **Commitment Issues
+   (Lite)**, and click **Apply**.
 4. Complete the **Required keybind setup (`user.bnd`)** below.
 
 ### Required keybind setup (`user.bnd`)
@@ -175,7 +176,7 @@ qs_show_alert_level 1
 ## Changelog
 
 ### v2.0.0
-- Kept `commitment_issues.kpf` usable standalone as a `.kpf`-only Lite
+- Added standalone `commitment_issues_lite.kpf` as a `.kpf`-only Lite
   alternative (no `-local` required), alongside the Full
   `commitment_issues-<version>.zip` package.
 - Added optional **Iron Man Mode** (`ci_ironman_mode`): `1` (Mission) restricts
