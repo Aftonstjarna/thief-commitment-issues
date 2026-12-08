@@ -7,10 +7,10 @@ import shutil
 import zipfile
 from pathlib import Path
 
-MOD_NAME = 'commitment_issues'
-README_NAME = 'commitment_issues-README.md'
-LITE_MOD_NAME = 'commitment_issues_lite'
-LITE_README_NAME = 'commitment_issues_lite-README.md'
+MOD_NAME = 'ae_ci'
+README_NAME = 'ae_ci-README.md'
+LITE_MOD_NAME = 'ae_ci_lite'
+LITE_README_NAME = 'ae_ci_lite-README.md'
 NON_EXTERNAL_DIRS = {"src", "dist", "build", "scripts", "tests", "docs", "__pycache__"}
 
 
