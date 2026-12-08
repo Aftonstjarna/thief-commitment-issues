@@ -156,7 +156,9 @@ qs_show_alert_level 1
 - Added `-local` menu overrides under `local/menu/` to enforce save/load
   restrictions in Pause, Debrief, Stats, Save, and Restart menus (automatically
   inactive whenever Commitment Issues is disabled in the Mods menu).
-- Added Iron Man Mode to the built-in MCM configuration page.
+- Added Iron Man Mode to the built-in MCM configuration page, including an
+  "Are You Sure?" confirmation prompt advising you to back up your current
+  saves before enabling it.
 
 ### v1.9.0
 - Added built-in [Mod Configuration Menu (MCM)](https://github.com/Aftonstjarna/thief-mcm)
