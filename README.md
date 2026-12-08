@@ -5,17 +5,65 @@
 Restricts quicksaving, quickloading, or both (configurable) when your health
 drops below a configurable percentage of your difficulty's max HP, or while an
 active hostile enemy is searching for you (`[CAUTION]`) or fighting you
-(`[DANGER]`). Quickloading remains allowed while dead so you cannot get
-soft-locked. Displays `Blocked: ...` when an action is prevented.
+(`[DANGER]`). In standard mode, quickloading remains allowed while dead so you
+cannot get soft-locked. Displays `Blocked: ...` when an action is prevented.
+
+Includes two optional **Iron Man** modes (`ci_ironman_mode`) that disable
+mid-mission saving and loading, forcing you to restart the mission or the entire
+campaign on death.
+
+## Included Files
+
+- `mods/commitment_issues.kpf`
+- `local/menu/tpl_sim.rml`
+- `local/menu/post_debrief.rml`
+- `local/menu/post_stats.rml`
+- `local/menu/dialog_restart.rml`
+- `local/menu/dialog_saving.rml`
+- `local/menu/lua/sim.lua`
+- `local/menu/lua/commitment_issues.lua`
+
+## Iron Man Mode
+
+Set `ci_ironman_mode` in your `.cfg` file (or under **Extras** → **Mod Config**
+→ **Commitment Issues** if MCM is installed):
+
+- **`0` (Off, default):** Standard Commitment Issues health and enemy alert
+  restrictions.
+- **`1` (Mission):**
+  - Saving is allowed only during the first 15 seconds of mission time (while
+    alive) and between missions on the post-mission debrief screen.
+  - Mid-mission manual saving, quicksaving, quickloading (including when dead),
+    and in-mission loading are blocked.
+  - Death or mission failure forces a mission restart.
+- **`2` (Campaign):**
+  - All saving is disabled everywhere (at mission start, mid-mission, and after
+    mission completion).
+  - Quickloading (including when dead) and pause/debrief loading are blocked.
+  - Death, mission failure, or choosing **Restart** resets the entire campaign
+    cleanly from its starting mission (`A Keeper's Training` if the run started
+    there, `Lord Bafford's Manor` otherwise, or the first mission of a Fan
+    Mission).
+
+If you also use **Safe Autosave**, disable it (or set `autosave_interval 0`)
+while playing an Iron Man run so scheduled autosaves do not write saves for you.
 
 ## Installation
 
 1. Open your *Thief: The Dark Project Remastered* install folder
    (In Steam: right-click the game → **Manage** → **Browse local files**).
-2. Copy `commitment_issues.kpf` into the `mods/` folder.
-3. Launch the game, open **Extras** → **Mods**, enable **Commitment Issues**,
+2. Extract `commitment_issues-<version>.zip` directly into your install folder
+   so `mods/commitment_issues.kpf` goes into `mods/` and the menu overrides go
+   into `local/menu/`.
+3. **Add the `-local` launch option in Steam** (required so the game loads the
+   menu overrides in `local/` for Pause/Debrief save/load blocking and Campaign
+   Iron Man restarts):
+   - In Steam, right-click **Thief: The Dark Project Remastered** → **Properties**
+     → **General** → **Launch Options** and add `-local`.
+   - *(If launching outside Steam, pass `-local` to `Thief1Remastered.exe`.)*
+4. Launch the game, open **Extras** → **Mods**, enable **Commitment Issues**,
    and click **Apply**.
-4. **Required keybind setup (`user.bnd`):**
+5. **Required keybind setup (`user.bnd`):**
    Open `user.bnd` in your Saved Games config folder:
 
    - **Windows:**
@@ -34,11 +82,34 @@ soft-locked. Displays `Blocked: ...` when an action is prevented.
    bind l+alt "eval qs_hook %squick_load"
    ```
 
-   To restrict only one action, replace just that binding, or replace both and
-   toggle `qs_block_enabled` / `ql_block_enabled` in your `.cfg` file.
-   Substitute your preferred keys if you do not use `Alt+S` / `Alt+L`. If you
-   later disable the mod, these bindings automatically fall back to normal
-   quicksave/quickload on the next launch.
+   To restrict only one action in standard mode, replace just that binding, or
+   replace both and toggle `qs_block_enabled` / `ql_block_enabled` in your
+   `.cfg` file. Substitute your preferred keys if you do not use `Alt+S` /
+   `Alt+L`. If you later disable Commitment Issues in the Mods menu, these
+   bindings fall back to normal quicksave/quickload on the next launch, and the
+   menu overrides in `local/menu/` stay inactive while the mod is disabled.
+
+### Example installed folder layout
+
+Extracting `commitment_issues-<version>.zip` into the root of your game install
+folder places `local/` alongside the base `menu/` folder (multiple `-local` mods
+share `local/menu/`) and `commitment_issues.kpf` inside `mods/`:
+
+```text
+Thief The Dark Project Remastered/
+├── local/
+│   └── menu/
+│       ├── dialog_restart.rml
+│       ├── dialog_saving.rml
+│       ├── post_debrief.rml
+│       ├── post_stats.rml
+│       ├── tpl_sim.rml
+│       └── lua/
+│           ├── commitment_issues.lua
+│           └── sim.lua
+└── mods/
+    └── commitment_issues.kpf
+```
 
 ## Configuration (Optional)
 
@@ -51,8 +122,9 @@ Saved Games config folder (one per line, space-separated):
 
 | Setting | Default | Description |
 |---|---|---|
-| `qs_block_enabled <0\|1>` | `1` | Enable (`1`) or disable (`0`) quicksave blocking. |
-| `ql_block_enabled <0\|1>` | `1` | Enable (`1`) or disable (`0`) quickload blocking. |
+| `ci_ironman_mode <0\|1\|2>` | `0` | Iron Man mode:<br>`0` = Off (standard HP and enemy alert rules)<br>`1` = Mission (save only at mission start or between missions; death restarts mission)<br>`2` = Campaign (all saving disabled; death or restart resets the entire campaign) |
+| `qs_block_enabled <0\|1>` | `1` | Enable (`1`) or disable (`0`) quicksave blocking in standard mode. |
+| `ql_block_enabled <0\|1>` | `1` | Enable (`1`) or disable (`0`) quickload blocking in standard mode. |
 | `qs_min_hp_pct <0..100>` | `50` | Blocks quicksaving when HP is below this percentage of your difficulty's max HP (`16` Normal, `13` Hard, `10` Expert). Set to `0` to disable. |
 | `ql_min_hp_pct <0..100>` | `50` | Blocks quickloading (while alive) when HP is below this percentage of your difficulty's max HP. Set to `0` to disable. |
 | `qs_block_alert_level <0\|1\|2\|3>` | `2` | Minimum enemy threat level that blocks quicksaving:<br>`0` = Disabled (no enemy alert/combat restriction)<br>`1` = Suspicious with line of sight, actively searching, or in combat<br>`2` = Actively searching with weapon raised or in combat<br>`3` = Active combat or max-alert searching only |
@@ -62,6 +134,7 @@ Saved Games config folder (one per line, space-separated):
 Example `.cfg` snippet:
 
 ```text
+ci_ironman_mode 0
 qs_block_enabled 1
 ql_block_enabled 1
 qs_min_hp_pct 50
@@ -72,6 +145,18 @@ qs_show_alert_level 1
 ```
 
 ## Changelog
+
+### v2.0.0
+- Added optional **Iron Man Mode** (`ci_ironman_mode`): `1` (Mission) restricts
+  saving to mission start and post-mission debrief while blocking quickload and
+  mid-mission loading and restarting the current mission on failure; `2`
+  (Campaign) disables all saving and in-mission/post-mission loading and
+  restarts the entire campaign cleanly from its first mission on death or
+  restart.
+- Added `-local` menu overrides under `local/menu/` to enforce save/load
+  restrictions in Pause, Debrief, Stats, Save, and Restart menus (automatically
+  inactive whenever Commitment Issues is disabled in the Mods menu).
+- Added Iron Man Mode to the built-in MCM configuration page.
 
 ### v1.9.0
 - Added built-in [Mod Configuration Menu (MCM)](https://github.com/Aftonstjarna/thief-mcm)
