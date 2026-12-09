@@ -7,6 +7,9 @@ ci_ironman = ci_ironman or {}
 if ci_ironman.allow_post_save == nil then
     ci_ironman.allow_post_save = false
 end
+if ci_ironman.in_update == nil then
+    ci_ironman.in_update = false
+end
 
 local PROBE_SLOTS = { "bob_factor", "fov", "inv_item_timeout" }
 
@@ -25,6 +28,9 @@ end
 
 function ci_ironman.probe_ints(doc, vars)
     local results = {}
+    if ci_ironman.in_update == true then
+        return results
+    end
     doc = ci_ironman.resolve_doc(doc)
     if doc == nil
         or type(vars) ~= "table"
@@ -69,7 +75,12 @@ function ci_ironman.probe_ints(doc, vars)
                 table.insert(spans, '<span id="_ci_p' .. tostring(i) .. '" data-attr-v="' .. PROBE_SLOTS[i] .. '"></span>')
             end
             attached.inner_rml = '<div data-model="thief_options">' .. table.concat(spans) .. '</div>'
-            rmlui.contexts.main:Update()
+            ci_ironman.in_update = true
+            local ok_upd = pcall(function() rmlui.contexts.main:Update() end)
+            ci_ironman.in_update = false
+            if not ok_upd then
+                return
+            end
             local nodes = attached:GetElementsByTagName("span") or {}
             for i = 1, count do
                 local ele = (doc.GetElementById and doc:GetElementById("_ci_p" .. tostring(i))) or nodes[i]
@@ -315,14 +326,25 @@ function ci_ironman.dialog_restart_confirm(doc)
 end
 
 function ci_ironman.dialog_saving_run(doc)
-    local st = ci_ironman.get_state(doc)
-    local allowed = (st.mode == 0) or (st.mode == 1 and (st.can_save or ci_ironman.allow_post_save == true))
-    ci_ironman.allow_post_save = false
-    if not allowed then
-        thief.sfx_play("atten1")
-        kex.close_dialog()
-        return
+    local prev = ci_ironman.in_update
+    ci_ironman.in_update = true
+    local ok, err = pcall(function()
+        local st = ci_ironman.last_state
+        if st == nil then
+            st = { active = false, mode = 0, can_save = true, diff = 2, start_miss = 1 }
+        end
+        local allowed = (st.mode == 0) or (st.mode == 1 and (st.can_save or ci_ironman.allow_post_save == true))
+        ci_ironman.allow_post_save = false
+        if not allowed then
+            thief.sfx_play("atten1")
+            kex.close_dialog()
+            return
+        end
+        thief.save_game(thief.get_selected_slot(), "Thief EX Save")
+        gscript.pop_sim()
+    end)
+    ci_ironman.in_update = prev
+    if not ok then
+        error(err)
     end
-    thief.save_game(thief.get_selected_slot(), "Thief EX Save")
-    gscript.pop_sim()
 end
