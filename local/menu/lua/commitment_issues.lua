@@ -66,6 +66,7 @@ function ci_ironman.probe_ints(doc, vars)
     end
 
     if attached ~= nil then
+        local doc_alive = true
         pcall(function()
             if attached.SetAttribute ~= nil then
                 attached:SetAttribute("style", "display: none;")
@@ -74,10 +75,20 @@ function ci_ironman.probe_ints(doc, vars)
             for i = 1, count do
                 table.insert(spans, '<span id="_ci_p' .. tostring(i) .. '" data-attr-v="' .. PROBE_SLOTS[i] .. '"></span>')
             end
+            local depth_before = (kex and kex.get_document_stack_depth) and kex.get_document_stack_depth() or nil
+            local path_before = (kex and kex.get_document_path) and kex.get_document_path() or nil
             attached.inner_rml = '<div data-model="thief_options">' .. table.concat(spans) .. '</div>'
             ci_ironman.in_update = true
             local ok_upd = pcall(function() rmlui.contexts.main:Update() end)
             ci_ironman.in_update = false
+            local depth_now = (kex and kex.get_document_stack_depth) and kex.get_document_stack_depth() or nil
+            local path_now = (kex and kex.get_document_path) and kex.get_document_path() or nil
+            if depth_now == 0
+                or (depth_before ~= nil and depth_now ~= depth_before)
+                or (path_before ~= nil and path_now ~= path_before) then
+                doc_alive = false
+                return
+            end
             if not ok_upd then
                 return
             end
@@ -93,7 +104,7 @@ function ci_ironman.probe_ints(doc, vars)
             end
             attached.inner_rml = ""
         end)
-        if parent.RemoveChild ~= nil then
+        if doc_alive and parent.RemoveChild ~= nil then
             pcall(function() parent:RemoveChild(attached) end)
         end
     end
