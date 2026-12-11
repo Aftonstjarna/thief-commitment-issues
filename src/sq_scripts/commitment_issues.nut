@@ -491,4 +491,4 @@ Debug.Command("set", "ci_mod_active 1");
 g_QSRestrictState.pubModActive = 1;
 g_QSRestrictOverlay.ArmHook();
 DarkOverlay.AddHandler(g_QSRestrictOverlay);
-print("[QSRestrict] Commitment Issues v2.0.0 registered (action hook armed).");
+print("[QSRestrict] Commitment Issues v2.0.0-beta.1 registered (action hook armed).");

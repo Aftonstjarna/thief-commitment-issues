@@ -1,6 +1,6 @@
 {
   "title": "Commitment Issues",
   "author": "Aftonstjarna",
-  "version": "2.0.0",
+  "version": "2.0.0-beta.1",
   "description": "Disables quicksave and/or quickload when low on HP or when enemies are alerted, plus optional Mission and Campaign Iron Man modes."
 }

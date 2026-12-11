@@ -175,22 +175,24 @@ qs_show_alert_level 1
 
 ## Changelog
 
-### v2.0.0
-- Added standalone `ae_ci_lite.kpf` as a `.kpf`-only Lite
-  alternative (no `-local` required), alongside the Full
-  `ae_ci-<version>.zip` package.
+### v2.0.0-beta.1
+- Renamed the packaged archives to `ae_ci.kpf` (Full) and `ae_ci_lite.kpf`
+  (Lite) to help stay under the game's `255`-character `mod_path` limit *(when
+  upgrading from `v1.9.0`, remove the old `mods/commitment_issues.kpf` file)*.
+- Added standalone `ae_ci_lite.kpf` as a `.kpf`-only Lite alternative (no
+  `-local` required), alongside the Full `ae_ci-<version>.zip` package.
 - Added optional **Iron Man Mode** (`ci_ironman_mode`): `1` (Mission) restricts
-  saving to mission start and post-mission debrief while blocking quickload and
-  mid-mission loading and restarting the current mission on failure; `2`
-  (Campaign) disables all saving and in-mission/post-mission loading and
-  restarts the entire campaign cleanly from its first mission on death or
-  restart.
+  saving to the first 15 seconds of mission time (while alive) and
+  post-mission debrief while blocking quickload and mid-mission loading and
+  restarting the current mission on failure; `2` (Campaign) disables all saving
+  and in-mission/post-mission loading and restarts the entire campaign cleanly
+  from its first mission on death, mission failure, or restart.
 - Added `-local` menu overrides under `local/menu/` to enforce save/load
   restrictions in Pause, Debrief, Stats, Save, and Restart menus (automatically
   inactive whenever Commitment Issues is disabled in the Mods menu).
 - Added Iron Man Mode to the built-in MCM configuration page, including an
   "Are You Sure?" confirmation prompt advising you to back up your current
-  saves before enabling it.
+  saves before enabling it (requires `thief-mcm` v1.5.0+).
 
 ### v1.9.0
 - Added built-in [Mod Configuration Menu (MCM)](https://github.com/Aftonstjarna/thief-mcm)
@@ -208,4 +210,5 @@ qs_show_alert_level 1
 
 ## AI Notice
 
-This mod and its documentation were created with AI assistance.
+This mod and its documentation were created with AI assistance; the maintainer
+reviews and playtests all output.
